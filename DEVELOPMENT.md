@@ -709,6 +709,28 @@ Each test was checked by sabotage: the behaviour broken on purpose, the test
 seen failing, the file restored. The touch-target test measures a checkbox
 through its label, as the 44-pixel rule says.
 
+## Dependabot alerts
+
+An alert is checked before anything is changed: which package it is, what
+pulls it in, and whether the vulnerable code is reached at all. Most npm
+packages in `package.json` exist only for the APK build on GitHub's machines
+(the Capacitor command line tools); they are neither in the app nor in the web
+version. Alerts already checked, so a later session does not repeat the work:
+
+- **#19, `tar`, GHSA-25mm-r35j-6hgm (high), December 2026 - dismissed by the
+  owner as "vulnerable code is not used".** The flaw: synchronous stream
+  extraction (`x({ sync: true })` without `file`, or `UnpackSync`) never
+  finishes after a failing entry - a hang, no data read or written. `tar`
+  7.5.23 comes in only through `@capacitor/cli` 8.6.2 (a build tool, `"dev":
+  true` in the lockfile). The CLI calls only the asynchronous, file-based
+  `extract({ file, cwd })` (`dist/util/template.js`, `dist/util/spm.js`), on
+  its own bundled iOS templates - the API the advisory names as unaffected.
+  The fix exists only in `tar` 8, while `@capacitor/cli` (up to 9.0.0) asks for
+  `^7.5.3`; forcing 8 with an `overrides` entry would risk the APK build for
+  nothing. It goes away by itself once Capacitor moves to `tar` 8. Look again
+  only if the alert reopens with a changed affected range, or if another
+  package starts pulling in `tar` (`npm ls tar` after `npm ci`).
+
 ## What is left out on purpose
 
 - **No third language.** German and English are enough; every further one
