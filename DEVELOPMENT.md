@@ -730,6 +730,23 @@ version. Alerts already checked, so a later session does not repeat the work:
   nothing. It goes away by itself once Capacitor moves to `tar` 8. Look again
   only if the alert reopens with a changed affected range, or if another
   package starts pulling in `tar` (`npm ls tar` after `npm ci`).
+- **#20 and #21, `tar`, GHSA-98v3-7xjr-fg83 and GHSA-6wwr-g865-f46r (both
+  high), December 2026 - not affected, same package and same path as #19.**
+  #20: a hard or symbolic link whose target is a parent or child folder of
+  its own path makes the asynchronous extraction hang forever (no data read
+  or written). #21: two symbolic links chained with `..` can point outside the
+  extraction folder. Both need a crafted archive with link entries, and this
+  time the asynchronous `extract({ file, cwd })` the CLI uses *is* the
+  affected API. But the only archives it ever extracts are the templates
+  bundled inside `@capacitor/cli` 8.6.2 itself (`assets/*.tar.gz`, e.g.
+  `android-template.tar.gz` during `npx cap add android` in `apk.yml`), pinned
+  by the lockfile's integrity hash. Checked: none of the five bundled archives
+  contains a single link entry (`tar tvzf ... | grep '^[lh]'` finds nothing),
+  so neither flaw can be triggered; whoever could swap these archives could
+  already change the CLI's own code. Fix only in `tar` 8.0.0, same situation
+  as #19 (`@capacitor/cli` up to 9.0.0 asks for `^7.5.3`). Look again under the
+  same conditions as #19, or if a Capacitor update adds link entries to its
+  templates.
 
 ## What is left out on purpose
 
