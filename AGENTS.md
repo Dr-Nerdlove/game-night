@@ -444,7 +444,7 @@ Most of this project's knowledge is in the sections above and in `DEVELOPMENT.md
   the dependency graph), secret scanning with push protection on; automatic dependency submission and AI scan off (Actions
   runs and AI credits for little gain). A Dependabot alert is checked in a session before anything is changed;
   alerts already checked, with the result, are listed in `DEVELOPMENT.md` under "Dependabot alerts" - read that first
-  (#19, `tar`: not affected, dismissed, Dec 2026).
+  (#19-#25, `tar`: not affected, Dec 2026).
 - **History check (Nov 2026):** the whole history (124 commits: `main`, all tags, all pull request refs; 384 file
   versions) was checked for secrets and for personal or machine details, with a pattern scan (no gitleaks in the
   cloud session): no keys, tokens, passwords, local paths, home-network addresses or real e-mail addresses; commit
