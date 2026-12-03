@@ -747,6 +747,14 @@ version. Alerts already checked, so a later session does not repeat the work:
   as #19 (`@capacitor/cli` up to 9.0.0 asks for `^7.5.3`). Look again under the
   same conditions as #19, or if a Capacitor update adds link entries to its
   templates.
+- **#22, `tar`, GHSA-72fp-85cc-g945 (high), December 2026 - closed
+  automatically by GitHub, checked anyway: not affected.** An archive that
+  starts with the zstd signature (`28 b5 2f fd`) crashes the process on a
+  Node version without built-in zstd (before 22.15 / 23.8). The archives the
+  CLI extracts are its own bundled templates (see #20/#21), and all five start
+  with the gzip signature `1f 8b`, so the zstd path is never taken. On top of
+  that, `apk.yml` sets up Node `22`, which resolves to a current 22.x with zstd
+  built in. Fix only in `tar` 8.0.0, same situation as #19.
 
 ## What is left out on purpose
 
