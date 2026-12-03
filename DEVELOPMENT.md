@@ -755,6 +755,21 @@ version. Alerts already checked, so a later session does not repeat the work:
   with the gzip signature `1f 8b`, so the zstd path is never taken. On top of
   that, `apk.yml` sets up Node `22`, which resolves to a current 22.x with zstd
   built in. Fix only in `tar` 8.0.0, same situation as #19.
+- **#23, #24 and #25, `tar`, GHSA-4pf9-5fpx-xmr6, GHSA-3wwj-8j6r-q339 and
+  GHSA-jmj2-9c5q-vw73 (all high), December 2026 - not affected, same package
+  and same path as #19-#21.** All three are ways for a crafted archive to
+  create a symbolic link that points outside the extraction folder (affected
+  range `>= 7.5.5, < 8.0.0`): #23 and #24 through a chain of symbolic links
+  with `..`, #25 through an entry name ending in `/.`. Every one of them
+  needs symbolic link entries in the archive. Checked again: the lockfile
+  still pins `@capacitor/cli` 8.6.2 (the downloaded package matches its
+  integrity hash) and `tar` 7.5.23; the CLI still calls only
+  `extract({ file, cwd })` in `dist/util/template.js` and `dist/util/spm.js`,
+  on its own five bundled `assets/*.tar.gz`; none of them contains a link
+  entry (`tar tvzf ... | grep -c '^[lh]'` gives 0 for each). Fix only in
+  `tar` 8.0.0 (latest 8.1.1), while `@capacitor/cli` 9.0.0 still asks for
+  `^7.5.3`, same situation as #19. Look again under the same conditions as
+  #19-#21.
 
 ## What is left out on purpose
 
