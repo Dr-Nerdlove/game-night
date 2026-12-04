@@ -786,6 +786,25 @@ version. Alerts already checked, so a later session does not repeat the work:
   reached. Fix only in `tar` 8.0.0, while `@capacitor/cli` 9.0.0 still asks
   for `^7.5.3`, same situation as #19. Look again under the same conditions
   as #19-#21, or if a Capacitor update adds pax headers to its templates.
+- **#27 and #28, `tar`, GHSA-ph3c-p786-j4rp (high) and GHSA-p96f-8xj2-g85p
+  (medium), December 2026 - not affected, same package and same path as
+  #19-#26.** #27: a pax extended header with `size=Infinity` passes the
+  `>= 0` check, so every following entry is silently swallowed as body data,
+  and re-packing such an entry (`tar.replace()` / `tar.update()`) throws an
+  uncaught exception. #28: two consecutive pax headers make the second pax
+  body be read as a real entry, which can then be listed or extracted. Both
+  need an archive with pax extended headers (type `x` or `g`). Checked again:
+  the lockfile still pins `@capacitor/cli` 8.6.2 (the downloaded package
+  matches its integrity hash) and `tar` 7.5.23; the CLI still calls only
+  `extract({ file, cwd })` in `dist/util/template.js` and `dist/util/spm.js`
+  (no re-packing), on its five bundled `assets/*.tar.gz`. A walk over their
+  raw 512-byte headers finds only type `0` entries (regular files: 52, 4, 3,
+  16 and 20), so neither flaw can be reached. Unlike the earlier alerts, #27
+  is fixed inside the 7.x line: `tar` 7.5.24 satisfies the CLI's `^7.5.3`, so
+  a lockfile-only update would close it; #28 is fixed only in `tar` 8.0.0
+  (`@capacitor/cli` 9.0.0 still asks for `^7.5.3`), same situation as #19.
+  Look again under the same conditions as #19-#21, or if a Capacitor update
+  adds pax headers to its templates.
 
 ## What is left out on purpose
 
