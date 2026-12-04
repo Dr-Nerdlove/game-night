@@ -770,6 +770,22 @@ version. Alerts already checked, so a later session does not repeat the work:
   `tar` 8.0.0 (latest 8.1.1), while `@capacitor/cli` 9.0.0 still asks for
   `^7.5.3`, same situation as #19. Look again under the same conditions as
   #19-#21.
+- **#26, `tar`, GHSA-rgjp-p5j7-w36x (high), December 2026 - not affected,
+  same package and same path as #19-#25.** The parser for POSIX pax extended
+  headers splits the header on every newline instead of reading
+  length-delimited records, so a pax record whose value contains a newline
+  is dropped and a forged `<length> key=value` fragment after it is applied
+  (`path`, `size`, `linkpath`, ...). Affected range `>= 7.5.0, < 8.0.0`. It
+  needs an archive with pax extended headers (type `x` or `g`). Checked: the
+  lockfile still pins `@capacitor/cli` 8.6.2 (the downloaded package matches
+  its integrity hash) and `tar` 7.5.23, which only `@capacitor/cli` pulls in;
+  the CLI still calls only `extract({ file, cwd })` in `dist/util/template.js`
+  and `dist/util/spm.js`, on its five bundled `assets/*.tar.gz`. A walk over
+  the raw 512-byte headers of all five finds no pax header (no entry of type
+  `x` or `g`) and no name with a newline, so the faulty parser is never
+  reached. Fix only in `tar` 8.0.0, while `@capacitor/cli` 9.0.0 still asks
+  for `^7.5.3`, same situation as #19. Look again under the same conditions
+  as #19-#21, or if a Capacitor update adds pax headers to its templates.
 
 ## What is left out on purpose
 
