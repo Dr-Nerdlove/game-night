@@ -805,6 +805,21 @@ version. Alerts already checked, so a later session does not repeat the work:
   (`@capacitor/cli` 9.0.0 still asks for `^7.5.3`), same situation as #19.
   Look again under the same conditions as #19-#21, or if a Capacitor update
   adds pax headers to its templates.
+- **#29, `minimatch`, GHSA-3924-r96c-gp9w (low), December 2026 - not
+  affected, fixed anyway with a lockfile-only update.** A `__proto__` key in
+  the `options` passed to `minimatch()` (e.g. from `JSON.parse`) is scored like
+  no options in the module-wide matcher cache but re-parents the cached copy,
+  so one such call can switch on `nocase` for every later caller with the same
+  pattern. Affected range `>= 11.0.6, <= 11.0.9`. The only path is
+  `@capacitor/cli` 8.6.2 -> `rimraf` 6.1.4 -> `glob` 14.0.6 -> `minimatch`
+  (build tool, `"dev": true`). The CLI calls `rimraf` only in `cap migrate` and
+  the iOS build, neither of which `apk.yml` runs, and always with its own fixed
+  options, never with outside input. Because `glob` asks for `^11.0.5`, the fix
+  fits without an `overrides` entry: `npm update minimatch --package-lock-only`
+  moved the lockfile from 11.0.8 to 11.0.11 (nothing else changed). Checked
+  after `npm ci`: `npm ls minimatch` shows 11.0.11, `npx cap --version` still
+  works, the advisory's proof of concept no longer flips the cache, and
+  `npm audit` no longer lists `minimatch`.
 
 ## What is left out on purpose
 
