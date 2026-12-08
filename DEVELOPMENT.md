@@ -727,7 +727,8 @@ version. Alerts already checked, so a later session does not repeat the work:
   its own bundled iOS templates - the API the advisory names as unaffected.
   The fix exists only in `tar` 8, while `@capacitor/cli` (up to 9.0.0) asks for
   `^7.5.3`; forcing 8 with an `overrides` entry would risk the APK build for
-  nothing. It goes away by itself once Capacitor moves to `tar` 8. Look again
+  nothing. It goes away by itself once Capacitor moves to `tar` 8. (Overtaken by #30-#46: `tar` 8 is now forced with an
+  `overrides` entry.) Look again
   only if the alert reopens with a changed affected range, or if another
   package starts pulling in `tar` (`npm ls tar` after `npm ci`).
 - **#20 and #21, `tar`, GHSA-98v3-7xjr-fg83 and GHSA-6wwr-g865-f46r (both
@@ -820,6 +821,35 @@ version. Alerts already checked, so a later session does not repeat the work:
   after `npm ci`: `npm ls minimatch` shows 11.0.11, `npx cap --version` still
   works, the advisory's proof of concept no longer flips the cache, and
   `npm audit` no longer lists `minimatch`.
+- **#30-#46, `cross-spawn`, `tar` and `ws`, December 2026 - fixed with
+  updates; `tar` is now forced to 8 with an `overrides` entry.** Thirteen new
+  open alerts at once (three more `tar` ones closed automatically by GitHub),
+  all in build or test tools, none in the app or the web version:
+  - `cross-spawn` 7.0.6 (#30 critical, #41, #42): command and argument
+    injection, **on Windows only**; the APK is built on Linux. Pulled in by
+    `@capacitor/cli` and `@capacitor/assets` with `^7.0.3`, so a lockfile-only
+    update to 7.1.2 closes all three.
+  - `tar` 7.5.23 (#31-#38, #44, #45; auto-closed #39, #40, #43): more
+    symbolic link escapes, pax header tricks, NUL bytes in names and memory
+    exhaustion through path bookkeeping. Like #19-#28 they need crafted
+    archives, and the CLI only ever extracts its own bundled templates. But
+    the fixes are again only in `tar` 8 (#34 in 8.0.2), and `@capacitor/cli`
+    9.1.1 still asks for `^7.5.3`. With 26 `tar` alerts so far and more
+    coming, checking each one costs more than the override: `package.json`
+    now has `"overrides": { "tar": "^8.1.5" }`, which replaces the earlier
+    decision under #19. Checked: `tar` 8 still ships a CommonJS build, so the
+    CLI loads it; `npm ci`, `npx cap add android` and `npx cap sync android`
+    run cleanly with `tar` 8.1.5, and the generated `android/` folder is
+    identical, file for file (`diff -r`), to the one made with 7.5.23. The
+    pull request trial build (`apk.yml` runs on lockfile changes) is the final
+    check, since Gradle cannot run here. `npm audit` reports 0
+    vulnerabilities. Remove the override once `@capacitor/cli` itself asks for
+    `tar` 8 (`npm view @capacitor/cli dependencies.tar`); until then, a
+    Capacitor update that breaks with `tar` 8 shows up in that trial build.
+  - `ws` 8.22.2 in `tests/package-lock.json` (#46, auto-closed): memory
+    exhaustion through automatic pong replies; only used by the browser tests
+    to talk to the local Chromium. `^8.22.0` allows the fix, so a lockfile-only
+    update to 8.23.1; all nine smoke tests pass.
 
 ## What is left out on purpose
 
