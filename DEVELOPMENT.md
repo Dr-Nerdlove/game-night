@@ -850,6 +850,30 @@ version. Alerts already checked, so a later session does not repeat the work:
     exhaustion through automatic pong replies; only used by the browser tests
     to talk to the local Chromium. `^8.22.0` allows the fix, so a lockfile-only
     update to 8.23.1; all nine smoke tests pass.
+- **#48, `css-what`, GHSA-4x64-245j-54h4 (medium), December 2026 - not
+  affected, fixed anyway with an `overrides` entry.** `parse()` accepts raw
+  rule delimiters (`{`, `}`) in names and `stringify()` drops the escapes, so
+  an application that parses an untrusted selector and writes it back into a
+  stylesheet can be made to break out of the selector. The only path is
+  `@capacitor/assets` 4.0.0 (build tool, `"dev": true`) -> `node-html-parser`
+  5.4.2 -> `css-select` 4.3.0 -> `css-what` 6.2.2. `css-select` calls only
+  `parse()` and `SelectorType`, never `stringify()`, and nothing is written
+  into a stylesheet; the only selectors are two fixed strings in the PWA
+  icon generator, which `apk.yml` does not even run (`--android`). The fix is
+  only in 8.1.0, which `css-select` 4 does not ask for (`^6.0.1`), and
+  `@capacitor/assets` 4.0.0 is still the latest. `css-what` 8 is an ES module
+  only; `css-select` loads it with `require()`, which Node 22 (`apk.yml`)
+  supports. Because the override is cheap, `package.json` now has
+  `"css-what": "^8.1.0"` under `overrides`. Checked: with 8.1.0 the PWA
+  generator's selectors still find the right elements; `npm ci`,
+  `npx cap add android`, `npx capacitor-assets generate --android` (48 icons)
+  and `npx cap sync android` run cleanly, and the generated `android/` folder
+  is identical, file for file (`diff -r`), to the one made with 6.2.2;
+  `npm audit` reports 0 vulnerabilities. The pull request trial build is the
+  final check. Remove the override once `@capacitor/assets` pulls in a
+  `css-what` of 8.1.0 or later by itself (`npm ls css-what` without the
+  override). If a Node older than 20.19 is ever used for the build, this
+  override breaks `capacitor-assets`.
 
 ## What is left out on purpose
 
