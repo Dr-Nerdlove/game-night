@@ -446,7 +446,8 @@ Most of this project's knowledge is in the sections above and in `DEVELOPMENT.md
   alerts already checked, with the result, are listed in `DEVELOPMENT.md` under "Dependabot alerts" - read that first
   (#19-#28, `tar`: not affected; #29, `minimatch`: not affected, lockfile updated anyway; #30-#46: `cross-spawn` and `ws` updated, `tar` forced
   to 8 with an `overrides` entry in `package.json` until Capacitor asks for it itself; #48, `css-what`: not affected,
-  forced to 8.1.0 with an `overrides` entry anyway; Dec 2026).
+  forced to 8.1.0 with an `overrides` entry anyway; #51 and #52, `domutils`: not affected, forced to 4.1 the same
+  way; Dec 2026).
 - **History check (Nov 2026):** the whole history (124 commits: `main`, all tags, all pull request refs; 384 file
   versions) was checked for secrets and for personal or machine details, with a pattern scan (no gitleaks in the
   cloud session): no keys, tokens, passwords, local paths, home-network addresses or real e-mail addresses; commit

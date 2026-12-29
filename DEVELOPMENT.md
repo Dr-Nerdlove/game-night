@@ -874,6 +874,29 @@ version. Alerts already checked, so a later session does not repeat the work:
   `css-what` of 8.1.0 or later by itself (`npm ls css-what` without the
   override). If a Node older than 20.19 is ever used for the build, this
   override breaks `capacitor-assets`.
+- **#51 and #52, `domutils`, GHSA-42h4-gpjh-8xhf (high) and
+  GHSA-pvqx-4ghw-x6gp (medium), December 2026 - not affected, fixed anyway
+  with an `overrides` entry.** Deeply nested or very wide untrusted HTML makes
+  `removeSubsets()` (#51) and `compareDocumentPosition()` / `uniqueSort()`
+  (#52) take quadratic time - a hang, no data read or written. Same path as
+  #48: `@capacitor/assets` 4.0.0 (build tool, `"dev": true`) ->
+  `node-html-parser` 5.4.2 -> `css-select` 4.3.0 -> `domutils` 2.8.0.
+  `css-select` uses `domutils` only as its default adapter, and
+  `node-html-parser` always passes its own (`dist/matcher.js`, with its own
+  `removeSubsets`), so `domutils` is loaded but none of its functions is
+  called. The same goes for three more `domutils` advisories `npm audit`
+  lists (GHSA-67qx-9g9r-35qr, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj). All
+  five are fixed in 4.1.0 only, which `css-select` 4 does not ask for
+  (`^2.8.0`), so `package.json` now has `"domutils": "^4.1.0"` under
+  `overrides`; the lockfile moves only `domutils` (4.1.2) and its own
+  dependencies. Checked on Node 22: `npm ci`, `npx cap add android`,
+  `npx capacitor-assets generate --android` (48 icons) and
+  `npx cap sync android` run cleanly, the generated `android/` folder is
+  identical (`diff -r`) to the one made with 2.8.0, the PWA generator's
+  selectors give the same results, and `npm audit` reports 0
+  vulnerabilities. The pull request trial build is the final check. Remove
+  the override under the same condition as #48 (`npm ls domutils`); it needs
+  Node 20.19 or later, too.
 
 ## What is left out on purpose
 
