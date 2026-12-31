@@ -897,6 +897,27 @@ version. Alerts already checked, so a later session does not repeat the work:
   vulnerabilities. The pull request trial build is the final check. Remove
   the override under the same condition as #48 (`npm ls domutils`); it needs
   Node 20.19 or later, too.
+- **#55, `tar`, GHSA-4fq2-59rh-c7cw, and #56, `minimatch`,
+  GHSA-p9q2-3w37-w9wr (both medium), December 2026 - not affected, fixed
+  anyway with a lockfile-only update.** #55: a crafted archive can create a
+  symbolic link that points outside the extraction folder, by means of
+  backslashes in the link target (read access only). `@capacitor/cli` 8.6.2
+  still extracts only its own five bundled `assets/*.tar.gz`, and none of them
+  contains a link entry. #56: a crafted pattern blocks the process for seconds.
+  The path is `@capacitor/cli` -> `rimraf` -> `glob` -> `minimatch`; the CLI
+  calls `rimraf` without the `glob` option, so no pattern is ever matched, and
+  only in commands `apk.yml` does not run. The existing override (`^8.1.5`)
+  and `glob`'s own range allow the fixes: `tar` 8.1.5 -> 8.2.3, `minimatch`
+  11.0.11 -> 11.0.31. `npm audit` listed three more packages that had no
+  Dependabot alert yet, updated in the same go, again without touching
+  `package.json`: `rimraf` 6.1.4 -> 6.1.7, which brings `glob` 14.0.6 ->
+  15.0.20, and `ws` 8.23.1 -> 8.23.4 in `tests/package-lock.json` (browser
+  tests only). Checked on Node 22: `npm ci`, `npx cap add android`,
+  `npx capacitor-assets generate --android` and `npx cap sync android` run
+  cleanly, the generated `android/` folder is identical (`diff -r`) to the one
+  made with the old versions, all nine smoke tests pass, and `npm audit`
+  reports 0 vulnerabilities in both folders. The pull request trial build is
+  the final check.
 
 ## What is left out on purpose
 
